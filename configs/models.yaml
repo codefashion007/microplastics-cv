@@ -1,0 +1,53 @@
+# 模型注册表：按场景选择模型与推理参数
+# preset 名称 -> 模型路径 / 推理方式 / 适用说明
+
+presets:
+  sem:
+    weights: runs/mina_pe1280/weights/best.pt
+    imgsz: 1280
+    tiling: false
+    classes: [PP, PE, PS, PET]
+    desc: "常规 SEM 图像，四类聚合物，mAP50 0.697"
+
+  sem_dense:
+    weights: runs/mina_pe1280/weights/best.pt
+    imgsz: 1280
+    tiling: true
+    tile: 640
+    overlap: 0.3
+    conf: 0.35
+    classes: [PP, PE, PS, PET]
+    desc: "密集颗粒，切块推理，recall 0.697 / F1 0.694"
+
+  particle:
+    weights: runs/tudipb_finetune/weights/best.pt
+    imgsz: 640
+    tiling: false
+    classes: [particle]
+    desc: "只做颗粒计数（不分聚合物类型），TUD-IPB 域"
+
+  fluo:
+    weights: runs/rm_fluo/weights/best.pt
+    imgsz: 640
+    tiling: false
+    classes: [PP, PE, PS, PET]
+    desc: "荧光显微（尼罗红染色）图像，mAP50 0.942"
+
+  shape:
+    weights: runs/shape/weights/best.pt
+    imgsz: 1280
+    tiling: false
+    classes: [bead, fibre, fragment]
+    desc: "形态分类（球状/纤维/碎片），mAP50 0.818"
+
+# 粒径分档（像素长边，可按标尺换算）
+size_bins:
+  - [0, 40, "极小 (<40px)"]
+  - [40, 120, "小 (40-120px)"]
+  - [120, 300, "中 (120-300px)"]
+  - [300, 100000, "大 (>300px)"]
+
+# 形态推断（bbox 长宽比）
+shape_rules:
+  fiber: 3.0      # 长宽比 >= 3 判为纤维
+  fragment: 1.5   # 1.5-3 判为碎片，<1.5 判为颗粒
